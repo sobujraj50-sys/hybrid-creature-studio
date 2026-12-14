@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hybrid Creature Studio</title>
+<meta name="claude:search" content="An offline prompt studio for photorealistic fictional hybrid animals set in Bangladesh. Pick two animals, a habitat and a scene to get an image prompt, negative prompt, an 8-second video prompt and stock title and keywords. Includes a preset library of hybrid species and a documentary production checklist. Dark green theme with Bengali interface.">
+<meta name="theme-color" content="#0f1f17">
+<meta name="description" content="Unknown Creatures of Bangladesh – hybrid animal prompt studio">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0d1a13;--panel:#14261c;--panel2:#1b3226;--line:#2a4535;--text:#e8efe9;--muted:#9fb5a7;--acc:#e8a838;--acc2:#7cc58f;--danger:#e0705c;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Bengali","Hind Siliguri","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0d1a13 70%,#0d1a13cc);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:36px;height:36px;border-radius:9px}
+.brand h1{font-size:17px;margin:0;letter-spacing:.3px}
+.brand small{display:block;color:var(--muted);font-size:11.5px;letter-spacing:1.2px}
+#installBtn{margin-left:auto;display:none}
+nav.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+nav.tabs button{flex:1;min-width:max-content}
+main{max-width:980px;margin:0 auto;padding:14px 14px 90px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+select,input[type=text],textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit}
+textarea{min-height:120px;resize:vertical;font-size:13.5px;line-height:1.55}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+button:hover{border-color:var(--acc2)}
+button.pri{background:var(--acc);color:#1b1305;border-color:var(--acc);font-weight:600}
+button.on{background:var(--acc2);color:#0d1a13;border-color:var(--acc2);font-weight:600}
+button.sm{padding:5px 9px;font-size:12.5px}
+button.del{color:var(--danger)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text)}
+.namebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.namebar .nm{font-size:22px;font-weight:700;color:var(--acc)}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:#24412f;color:var(--acc2);margin-right:4px}
+.out{position:relative;margin-top:10px}
+.out .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.out .hd b{font-size:13px;color:var(--acc2)}
+.out pre{white-space:pre-wrap;word-break:break-word;background:#0b1510;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;font-family:inherit;font-size:13.3px;max-height:340px;overflow:auto}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.lib .card{margin:0;display:flex;flex-direction:column;gap:6px}
+.lib h3{margin:0;font-size:16px}
+.lib .combo{font-size:12.5px;color:var(--muted)}
+.lib .ex{font-size:12.5px;color:#c9d6cd;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--r);width:min(760px,94vw);padding:0}
+dialog::backdrop{background:#000a}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+dialog .db{padding:12px 14px;max-height:75vh;overflow:auto}
+table.trk{width:100%;border-collapse:collapse;font-size:13px}
+table.trk th,table.trk td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center}
+table.trk td:first-child,table.trk th:first-child{text-align:left}
+table.trk input{width:18px;height:18px;accent-color:var(--acc2)}
+.bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));width:0;transition:width .3s}
+.muted{color:var(--muted);font-size:12.5px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--acc2);color:#0d1a13;padding:9px 16px;border-radius:99px;font-weight:600;transition:transform .25s;z-index:50}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.saved .card{display:flex;flex-direction:column;gap:6px}
+.kw{display:flex;flex-wrap:wrap;gap:4px}
+@media (max-width:560px){.namebar .nm{font-size:19px}main{padding:12px 10px 90px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <img src="icon-192.png" alt="">
+  <div><h1>Hybrid Creature Studio</h1><small>UNKNOWN CREATURES OF BANGLADESH</small></div>
+  <button id="installBtn" class="pri sm">⬇ ইনস্টল</button>
+ </div>
+ <nav class="tabs">
+  <button data-t="builder" class="on">🧬 বিল্ডার</button>
+  <button data-t="library">📚 লাইব্রেরি</button>
+  <button data-t="prod">🎬 প্রোডাকশন</button>
+  <button data-t="saved">⭐ সেভড ও সেটিংস</button>
+ </nav>
+</header>
+
+<main>
+<!-- BUILDER -->
+<section class="tab on" id="t-builder">
+ <div class="card">
+  <h2>১. দুটি প্রাণী বেছে নিন</h2>
+  <div class="grid">
+   <div><label>মূল শরীর (Base body)</label><select id="selA"></select></div>
+   <div><label>বৈশিষ্ট্য যোগ করবে (Feature donor)</label><select id="selB"></select></div>
+   <div><label>হাইব্রিডের নাম (বদলাতে পারেন)</label><input type="text" id="hName"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button id="swapBtn" class="sm">⇄ উল্টে দিন</button>
+   <button id="randBtn" class="sm">🎲 র‍্যান্ডম হাইব্রিড</button>
+   <button id="addAnBtn" class="sm pri">➕ নতুন প্রাণী</button>
+   <button id="addHbBtn" class="sm pri">➕ নতুন পরিবেশ</button>
+   <button id="myListBtn" class="sm">📋 আমার তালিকা</button>
+   <span class="muted" id="countInfo"></span>
+  </div>
+ </div>
+ <div class="card">
+  <h2>২. দৃশ্য ও ক্যামেরা</h2>
+  <div class="grid">
+   <div><label>পরিবেশ (Habitat)</label><select id="selHab"></select></div>
+   <div><label>দৃশ্য / আচরণ</label><select id="selScene"></select></div>
+   <div><label>আলো</label><select id="selLight"></select></div>
+   <div><label>ক্যামেরা</label><select id="selCam"></select></div>
+   <div><label>অনুপাত (Aspect ratio)</label><select id="selAR"></select></div>
+   <div><label>প্রম্পট ফরম্যাট</label><select id="selFmt">
+     <option value="generic">সাধারণ (ChatGPT / Muse / Flux)</option>
+     <option value="gemini">Gemini / Imagen</option>
+     <option value="mj">Midjourney (--ar, --no)</option></select></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <label class="chk"><input type="checkbox" id="optWow" checked> “অজানা প্রাণী আবিষ্কার” রিয়েলিজম লাইন</label>
+   <label class="chk"><input type="checkbox" id="optScale" checked> বিশাল আকার জোর দিন</label>
+  </div>
+ </div>
+ <div class="card" id="outCard">
+  <div class="namebar"><span class="nm" id="outName"></span><span class="muted" id="outCombo"></span></div>
+  <div class="out"><div class="hd"><b>🖼 ইমেজ প্রম্পট</b><button class="sm" data-copy="oImg">কপি</button></div><pre id="oImg"></pre></div>
+  <div class="out" id="negWrap"><div class="hd"><b>🚫 নেগেটিভ প্রম্পট</b><button class="sm" data-copy="oNeg">কপি</button></div><pre id="oNeg"></pre></div>
+  <div class="out"><div class="hd"><b>🎥 Veo 3.1 ভিডিও প্রম্পট (৮ সেকেন্ড)</b><button class="sm" data-copy="oVeo">কপি</button></div><pre id="oVeo"></pre></div>
+  <div class="out"><div class="hd"><b>🏷 Adobe Stock টাইটেল ও কিওয়ার্ড</b><button class="sm" data-copy="oMeta">কপি</button></div><pre id="oMeta"></pre></div>
+  <div class="row" style="margin-top:12px">
+   <button class="pri" id="copyAllBtn">সব একসাথে কপি</button>
+   <button id="saveBtn">⭐ সেভ</button>
+   <button id="trackBtn">🎬 প্রোডাকশন ট্র্যাকারে যোগ</button>
+  </div>
+ </div>
+</section>
+
+<!-- LIBRARY -->
+<section class="tab" id="t-library">
+ <div class="filters" id="libFilters"></div>
+ <input type="text" id="libSearch" placeholder="খুঁজুন: buffalo, deer, Sundarbans…" style="margin-bottom:10px">
+ <div class="lib" id="libList"></div>
+</section>
+
+<!-- PRODUCTION -->
+<section class="tab" id="t-prod">
+ <div class="card">
+  <h2>ডকুমেন্টারি প্রোডাকশন ট্র্যাকার</h2>
+  <div class="muted">প্রতিটি প্রাণী: ১টি Hero Image + ৪টি ৮-সেকেন্ডের ক্লিপ (Walking, Feeding, Drinking, Behavior) = ৪০ সেকেন্ড / Episode</div>
+  <div class="bar"><i id="prodBar"></i></div>
+  <div class="muted" id="prodText"></div>
+ </div>
+ <div class="card" style="overflow-x:auto"><table class="trk" id="trk"></table></div>
+ <div class="card">
+  <h2>সাধারণ চেকলিস্ট</h2>
+  <div id="genChecks"></div>
+ </div>
+ <div class="card muted">টিপ: প্রতিটি প্রাণীর Hero Image-কে Character Reference হিসেবে রেখে পরের চারটি ভিডিও বানান — মুখ, শরীর ও রং একই থাকবে।</div>
+</section>
+
+<!-- SAVED -->
+<section class="tab saved" id="t-saved">
+ <div class="card">
+  <h2>সেভ করা প্রম্পট</h2>
+  <div class="row"><button class="sm" id="expBtn">⬇ ব্যাকআপ (JSON)</button><button class="sm" id="impBtn">⬆ রিস্টোর</button><input type="file" id="impFile" accept=".json" hidden></div>
+ </div>
+ <div id="savedList"></div>
+ <div class="card">
+  <h2>⚙ ইউনিভার্সাল নেগেটিভ প্রম্পট</h2>
+  <textarea id="setNeg"></textarea>
+  <h2 style="margin-top:12px">⚙ Veo 3.1 মোশন রুলস</h2>
+  <textarea id="setVeo" style="min-height:200px"></textarea>
+  <div class="row" style="margin-top:8px"><button class="pri sm" id="setSave">সেভ</button><button class="sm" id="setReset">ডিফল্টে ফেরান</button></div>
+ </div>
+ <div class="card muted">সব প্রাণী কাল্পনিক কনসেপ্ট। Adobe Stock-এ আপলোডের সময় “Created using generative AI” চিহ্নিত করুন এবং বাস্তব আবিষ্কার হিসেবে উপস্থাপন করবেন না।</div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="dh"><b id="dlgTitle"></b><button class="sm" id="dlgClose">✕</button></div><div class="db" id="dlgBody"></div></dialog>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script src="library.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('hcs_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('hcs_'+k,JSON.stringify(v))}catch(e){}}};
+let NEG=store.get('neg',DEFAULT_NEG), VEO=store.get('veo',DEFAULT_VEO);
+const A_=id=>ANIMALS.find(a=>a.id===id), H_=id=>HABITATS.find(h=>h.id===id), S_=id=>SCENES.find(s=>s.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const art=n=>(/^[AEIOU]/i.test(n)?'an ':'a ')+n;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1500)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('কপি হয়েছে ✓')}
+
+/* tabs */
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{$$('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));if(b.dataset.t==='prod')renderProd();if(b.dataset.t==='saved')renderSaved();window.scrollTo(0,0)});
+
+/* builder selects */
+const fill=(sel,list,lab)=>{sel.innerHTML=list.map(x=>`<option value="${x.id??x}">${lab(x)}</option>`).join('')};
+const KINDS={custom:'⭐ আমার যোগ করা',quad:'🐾 স্তন্যপায়ী',bird:'🐦 পাখি',reptile:'🦎 সরীসৃপ',amphibian:'🐸 উভচর',aqua:'🐟 জলজ প্রাণী',arthro:'🦋 পোকা / অন্যান্য'};
+const BUILTIN_A=ANIMALS.length, BUILTIN_H=HABITATS.length;
+function loadCustom(){ANIMALS.splice(BUILTIN_A);HABITATS.splice(BUILTIN_H);store.get('customAnimals',[]).forEach(a=>ANIMALS.push(a));store.get('customHabitats',[]).forEach(h=>HABITATS.push(h))}
+function fillAnimals(sel){const v=sel.value;sel.innerHTML=Object.entries(KINDS).map(([k,t])=>{const l=ANIMALS.filter(a=>(a.custom?'custom':a.kind)===k);return l.length?`<optgroup label="${t}">${l.map(a=>`<option value="${a.id}">${esc(a.bn)} · ${esc(a.en)}</option>`).join('')}</optgroup>`:''}).join('');if(v&&A_(v))sel.value=v}
+function fillHabs(){const sel=$('#selHab'),v=sel.value,c=HABITATS.filter(h=>h.custom),b=HABITATS.filter(h=>!h.custom);sel.innerHTML=(c.length?`<optgroup label="⭐ আমার যোগ করা">${c.map(h=>`<option value="${h.id}">${esc(h.bn)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="🌿 বিল্ট-ইন">${b.map(h=>`<option value="${h.id}">${esc(h.bn)}</option>`).join('')}</optgroup>`;if(v&&H_(v))sel.value=v}
+function refreshLists(){loadCustom();fillAnimals($('#selA'));fillAnimals($('#selB'));fillHabs();$('#countInfo').textContent=`${ANIMALS.length}টি প্রাণী · ${HABITATS.length}টি পরিবেশ`}
+refreshLists();fill($('#selScene'),SCENES,s=>s.bn);
+fill($('#selLight'),LIGHTS,l=>l.bn);fill($('#selCam'),CAMERAS,c=>c.bn);fill($('#selAR'),RATIOS,r=>r);
+const st=store.get('builder',{a:'buffalo',b:'anteater',hab:'paddy',scene:'hero',light:'day',cam:'r5',ar:'9:16',fmt:'generic'});
+if(A_(st.a))$('#selA').value=st.a;if(A_(st.b))$('#selB').value=st.b;if(H_(st.hab))$('#selHab').value=st.hab;$('#selScene').value=st.scene;$('#selLight').value=st.light;$('#selCam').value=st.cam;$('#selAR').value=st.ar;$('#selFmt').value=st.fmt;
+let nameEdited=false;
+function autoName(){const a=A_($('#selA').value),b=A_($('#selB').value);return b.pre+a.suf.toLowerCase()}
+
+let CUR=null;
+function build(){
+ const a=A_($('#selA').value), b=A_($('#selB').value), h=H_($('#selHab').value), s=S_($('#selScene').value);
+ const light=LIGHTS.find(l=>l.id===$('#selLight').value), cam=CAMERAS.find(c=>c.id===$('#selCam').value);
+ const ar=$('#selAR').value, fmt=$('#selFmt').value;
+ store.set('builder',{a:a.id,b:b.id,hab:h.id,scene:s.id,light:light.id,cam:cam.id,ar,fmt});
+ if(!nameEdited)$('#hName').value=autoName();
+ const name=$('#hName').value.trim()||autoName();
+ if(a.id===b.id){$('#outName').textContent='দুটি আলাদা প্রাণী বেছে নিন';$('#oImg').textContent='';return}
+ const ANAT={bird:'anatomically functional two-legged bird-like structure that can realistically support its body',reptile:'anatomically functional reptilian body structure with natural limb placement',amphibian:'anatomically functional amphibian body structure',aqua:'anatomically plausible aquatic body structure adapted to its environment',arthro:'anatomically plausible body structure where every appendage connects naturally'};const anat=ANAT[a.kind]||'anatomically functional quadrupedal structure with exactly four legs';
+ const vert=ar==='9:16'||ar==='4:5'?'vertical':ar==='1:1'?'square':'horizontal';
+ const P=[
+  `Create an ultra-photorealistic fictional hybrid animal — the "${name}" — combining ${art(a.en)} and ${art(b.en)}, presented as a previously undiscovered mammal-like species living in Bangladesh.`,
+  `The creature has ${a.base}.${$('#optScale').checked&&a.kind!=='bird'?' It is unusually large and heavily built, with convincing body weight.':''} It naturally carries ${b.trait}. The fusion of the two animals is gradual, seamless and biologically believable — no part looks attached, pasted on or costume-like.`,
+  `Its surface combines ${a.coat}, blending naturally into ${b.coat}, with realistic texture direction, natural imperfections and visible fine detail.`,
+  `Setting: ${h.text}. ${s.still}`,
+  `Realistic ${anat}, correct number of eyes, ears, horns and limbs, natural joints and realistic weight distribution.`,
+  `Professional wildlife documentary photograph, ${cam.en}, ${light.en}, natural RAW photographic appearance, realistic micro-detail without artificial sharpening, natural depth of field, accurate exposure, ${vert} ${ar} composition.`
+ ];
+ if($('#optWow').checked)P.push('The final image must look like an authentic photograph of a real, newly discovered animal — so convincing that viewers question whether it exists. Not digital artwork, not CGI, not a fantasy monster.');
+ let img=P.join('\n\n'), neg=NEG;
+ if(fmt==='mj'){img=P.join(' ')+` --ar ${ar} --style raw --no ${NEG.split(',').slice(0,22).map(x=>x.trim()).join(', ')}`;}
+ else if(fmt==='gemini'){img=img+`\n\nAvoid: ${NEG}`;}
+ const veo=`Reference image: the ${name}, a fictional ${a.en} × ${b.en} hybrid (${a.base.replace(/^the /,'')}, with ${b.trait}).\n\nScene: ${s.motion}\n\nSetting: ${h.text}, ${light.en}.\n\n${VEO.replace('Vertical 9:16',ar==='9:16'?'Vertical 9:16':ar)}`;
+ const title=`Photorealistic fictional ${a.en} and ${b.en} hybrid creature ${s.short} in ${h.short}, Bangladesh`;
+ const kws=[...new Set(['hybrid animal','fictional creature','imaginary animal','fantasy wildlife',...a.kw,...b.kw,...h.kw,'bangladesh','wildlife','nature','photorealistic','animal','mammal','creature','unknown species','undiscovered','strange animal','mutant','chimera','surreal','wildlife photography','green','outdoors','tropical','asia','rural',s.short,'concept'])].slice(0,45);
+ const meta=`Title: ${title}\n\nKeywords (${kws.length}): ${kws.join(', ')}`;
+ $('#outName').textContent=name;$('#outCombo').textContent=`${a.en} × ${b.en} · ${h.bn} · ${s.bn}`;
+ $('#oImg').textContent=img;$('#oNeg').textContent=neg;$('#negWrap').style.display=fmt==='generic'?'':'none';
+ $('#oVeo').textContent=veo;$('#oMeta').textContent=meta;
+ CUR={name,combo:`${a.en} × ${b.en}`,a:a.id,b:b.id,hab:h.id,scene:s.bn,img,neg:fmt==='generic'?neg:'',veo,meta,t:Date.now()};
+}
+['#selA','#selB','#selHab','#selScene','#selLight','#selCam','#selAR','#selFmt','#optWow','#optScale'].forEach(s=>$(s).addEventListener('change',e=>{if(s==='#selA'||s==='#selB')nameEdited=false;build()}));
+$('#hName').addEventListener('input',()=>{nameEdited=true;build()});
+$('#swapBtn').onclick=()=>{const t=$('#selA').value;$('#selA').value=$('#selB').value;$('#selB').value=t;nameEdited=false;build()};
+$('#randBtn').onclick=()=>{const r=l=>l[Math.floor(Math.random()*l.length)];const q=ANIMALS.filter(x=>x.kind==='quad'||x.custom);let a=r(q),b=r(ANIMALS);while(b.id===a.id)b=r(ANIMALS);$('#selA').value=a.id;$('#selB').value=b.id;$('#selHab').value=r(HABITATS).id;$('#selScene').value=r(SCENES).id;$('#selLight').value=r(LIGHTS).id;nameEdited=false;build()};
+$$('[data-copy]').forEach(b=>b.onclick=()=>copy($('#'+b.dataset.copy).textContent));
+$('#copyAllBtn').onclick=()=>{if(!CUR)return;copy(`${CUR.name} (${CUR.combo})\n\nIMAGE PROMPT:\n${CUR.img}${CUR.neg?'\n\nNEGATIVE PROMPT:\n'+CUR.neg:''}\n\nVEO 3.1 VIDEO PROMPT:\n${CUR.veo}\n\n${CUR.meta}`)};
+$('#saveBtn').onclick=()=>{if(!CUR)return;const l=store.get('saved',[]);l.unshift({...CUR,id:'s'+Date.now()});store.set('saved',l);toast('সেভ হয়েছে ⭐')};
+$('#trackBtn').onclick=()=>{if(!CUR)return;addTrack(CUR.name,CUR.combo)};
+
+/* custom animals & habitats (unlimited) */
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+function makeAnimal(o){
+ const en=o.en.trim(), words=en.split(/\s+/), last=words[words.length-1].toLowerCase().replace(/[^a-z]/g,'')||'beast';
+ const first=(words.length>1?words[words.length-1]:words[0]).replace(/[^A-Za-z]/g,'');
+ return {id:'c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),custom:1,en,bn:(o.bn||'').trim()||en,kind:o.kind||'quad',
+  pre:cap(first.slice(0,Math.min(6,first.length))||'Hy'),suf:last,
+  base:(o.base||'').trim()||`the natural body shape, limbs, proportions and posture of ${art(en)}`,
+  trait:(o.trait||'').trim()||`the most recognizable natural features of ${art(en)} — its characteristic head shape, coloring, markings and signature body parts`,
+  coat:(o.coat||'').trim()||`the natural skin, fur, feathers or scales of ${art(en)}`,
+  kw:[en.toLowerCase(),...((o.kw||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean))]};
+}
+function makeHab(o){const n=o.en.trim();return {id:'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),custom:1,bn:(o.bn||'').trim()||n,short:n.toLowerCase(),
+ kw:[n.toLowerCase()],text:(o.text||'').trim()||`${n} in Bangladesh, an authentic natural landscape with realistic local vegetation, natural ground texture and believable environmental details`}}
+function openForm(type){
+ const isA=type==='a';
+ $('#dlgTitle').textContent=isA?'➕ নতুন প্রাণী যোগ করুন':'➕ নতুন পরিবেশ যোগ করুন';
+ $('#dlgBody').innerHTML=isA?`
+ <div class="card"><h2>⚡ দ্রুত যোগ (একসাথে অনেকগুলো)</h2>
+ <label>ইংরেজি নাম লিখুন, কমা দিয়ে আলাদা করে — বাকি সব অ্যাপ নিজেই সাজিয়ে নেবে</label>
+ <textarea id="fQuick" style="min-height:70px" placeholder="Snow Leopard, Axolotl, Komodo Dragon, Shoebill, Okapi"></textarea>
+ <div class="row" style="margin-top:8px"><label style="margin:0">ধরন</label><select id="fQKind" style="width:auto">${Object.entries(KINDS).filter(([k])=>k!=='custom').map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><button class="pri sm" id="fQSave">সব যোগ করুন</button></div></div>
+ <div class="card"><h2>🎯 বিস্তারিত যোগ (ভালো ফলাফলের জন্য)</h2>
+ <div class="grid"><div><label>ইংরেজি নাম *</label><input type="text" id="fEn" placeholder="Snow Leopard"></div>
+ <div><label>বাংলা নাম</label><input type="text" id="fBn" placeholder="তুষার চিতা"></div>
+ <div><label>ধরন</label><select id="fKind">${Object.entries(KINDS).filter(([k])=>k!=='custom').map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div></div>
+ <label style="margin-top:8px">মূল শরীর হলে বর্ণনা (ঐচ্ছিক, ইংরেজিতে)</label><input type="text" id="fBase" placeholder="the muscular body, thick legs and very long fluffy tail of a Snow Leopard">
+ <label style="margin-top:8px">বৈশিষ্ট্য দিলে কী যোগ হবে (ঐচ্ছিক)</label><input type="text" id="fTrait" placeholder="pale gray fur with dark rosettes and a very long thick fluffy tail">
+ <label style="margin-top:8px">লোম / চামড়া / পালক (ঐচ্ছিক)</label><input type="text" id="fCoat" placeholder="thick pale gray fur with black rosettes">
+ <label style="margin-top:8px">অতিরিক্ত কিওয়ার্ড (কমা দিয়ে, ঐচ্ছিক)</label><input type="text" id="fKw" placeholder="snow leopard, big cat, rosettes">
+ <div class="row" style="margin-top:10px"><button class="pri" id="fSave">যোগ করুন</button><span class="muted">ফাঁকা ঘরগুলো অ্যাপ নিজেই পূরণ করবে</span></div></div>`
+ :`<div class="card"><h2>⚡ দ্রুত যোগ (একসাথে অনেকগুলো)</h2>
+ <label>পরিবেশের নাম, কমা দিয়ে আলাদা করে (বাংলা বা ইংরেজি)</label>
+ <textarea id="fQuick" style="min-height:70px" placeholder="Nijhum Dwip mudflat, Tanguar Haor at sunset, Old zamindar house ruins"></textarea>
+ <div class="row" style="margin-top:8px"><button class="pri sm" id="fQSave">সব যোগ করুন</button></div></div>
+ <div class="card"><h2>🎯 বিস্তারিত যোগ</h2>
+ <div class="grid"><div><label>ছোট নাম (ইংরেজি) *</label><input type="text" id="fEn" placeholder="Nijhum Dwip mudflat"></div><div><label>বাংলা নাম</label><input type="text" id="fBn" placeholder="নিঝুম দ্বীপ"></div></div>
+ <label style="margin-top:8px">দৃশ্যের বিস্তারিত বর্ণনা (ইংরেজিতে, ঐচ্ছিক)</label><textarea id="fText" style="min-height:80px" placeholder="the wet mudflats of Nijhum Dwip at low tide, with keora trees, scattered spotted deer tracks and a pale sky"></textarea>
+ <div class="row" style="margin-top:10px"><button class="pri" id="fSave">যোগ করুন</button></div></div>`;
+ const key=isA?'customAnimals':'customHabitats', mk=isA?makeAnimal:makeHab;
+ const push=items=>{const l=store.get(key,[]);store.set(key,l.concat(items));refreshLists();
+  const last=items[items.length-1];if(isA){$('#selB').value=last.id}else{$('#selHab').value=last.id}nameEdited=false;build();$('#dlg').close();toast(`${items.length}টি যোগ হয়েছে ✓`)};
+ $('#fQSave').onclick=()=>{const names=$('#fQuick').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return toast('নাম লিখুন');push(names.map(n=>isA?mk({en:n,kind:$('#fQKind').value}):mk({en:n})))};
+ $('#fSave').onclick=()=>{const en=$('#fEn').value.trim();if(!en)return toast('ইংরেজি নাম দিন');
+  push([isA?mk({en,bn:$('#fBn').value,kind:$('#fKind').value,base:$('#fBase').value,trait:$('#fTrait').value,coat:$('#fCoat').value,kw:$('#fKw').value}):mk({en,bn:$('#fBn').value,text:$('#fText').value})])};
+ $('#dlg').showModal();
+}
+function openMyList(){
+ const ca=store.get('customAnimals',[]),ch=store.get('customHabitats',[]);
+ $('#dlgTitle').textContent='📋 আমার যোগ করা তালিকা';
+ const row=(x,k,sub)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><div><b>${esc(x.bn)}</b> <span class="muted">${esc(sub)}</span></div><button class="sm del" data-rmc="${k}:${x.id}">মুছুন</button></div>`;
+ $('#dlgBody').innerHTML=`<h2 style="font-size:15px;color:var(--acc)">প্রাণী (${ca.length})</h2>${ca.map(x=>row(x,'customAnimals',x.en)).join('')||'<div class="muted">এখনো নেই</div>'}<h2 style="font-size:15px;color:var(--acc);margin-top:14px">পরিবেশ (${ch.length})</h2>${ch.map(x=>row(x,'customHabitats',x.short)).join('')||'<div class="muted">এখনো নেই</div>'}<p class="muted">ব্যাকআপ (⭐ সেভড ট্যাব) নিলে এই তালিকাও সেভ থাকবে।</p>`;
+ $$('[data-rmc]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.rmc.split(':');store.set(k,store.get(k,[]).filter(x=>x.id!==id));refreshLists();build();openMyList()});
+ if(!$('#dlg').open)$('#dlg').showModal();
+}
+$('#addAnBtn').onclick=()=>openForm('a');$('#addHbBtn').onclick=()=>openForm('h');$('#myListBtn').onclick=openMyList;
+
+/* library */
+const SERIES=['সব',...new Set(LIBRARY.map(p=>p.series))];let libF='সব';
+$('#libFilters').innerHTML=SERIES.map(s=>`<button class="sm ${s==='সব'?'on':''}" data-f="${s}">${s}</button>`).join('');
+$$('#libFilters button').forEach(b=>b.onclick=()=>{libF=b.dataset.f;$$('#libFilters button').forEach(x=>x.classList.toggle('on',x===b));renderLib()});
+$('#libSearch').oninput=renderLib;
+function renderLib(){
+ const q=$('#libSearch').value.toLowerCase();
+ const L=LIBRARY.filter(p=>(libF==='সব'||p.series===libF)&&(!q||(p.name+p.combo+p.prompt).toLowerCase().includes(q)));
+ $('#libList').innerHTML=L.map(p=>`<div class="card"><div><span class="pill">${esc(p.series)}</span>${p.scenes?'<span class="pill">🎬 ৪ সিন</span>':''}</div><h3>${esc(p.name)}</h3><div class="combo">${esc(p.combo)} · ${esc(H_(p.hab)?.bn||'')}</div><div class="ex">${esc(p.prompt.slice(0,240))}</div><div class="row"><button class="pri sm" data-open="${p.id}">খুলুন</button><button class="sm" data-cp="${p.id}">প্রম্পট + নেগেটিভ কপি</button><button class="sm" data-tb="${p.id}">বিল্ডারে নিন</button></div></div>`).join('')||'<div class="muted">কিছু পাওয়া যায়নি</div>';
+ $$('[data-open]').forEach(b=>b.onclick=()=>openLib(b.dataset.open));
+ $$('[data-cp]').forEach(b=>b.onclick=()=>{const p=LIBRARY.find(x=>x.id===b.dataset.cp);copy(p.prompt+'\n\nNegative prompt:\n'+p.neg)});
+ $$('[data-tb]').forEach(b=>b.onclick=()=>{const p=LIBRARY.find(x=>x.id===b.dataset.tb);$('#selA').value=p.a;$('#selB').value=p.b;$('#selHab').value=p.hab;$('#hName').value=p.name;nameEdited=true;build();$('nav.tabs button[data-t=builder]').click();toast('বিল্ডারে লোড হয়েছে')});
+}
+function block(title,txt){return `<div class="out"><div class="hd"><b>${title}</b><button class="sm" data-c="${encodeURIComponent(txt)}">কপি</button></div><pre>${esc(txt)}</pre></div>`}
+function openLib(id){
+ const p=LIBRARY.find(x=>x.id===id);let h=`<div class="muted">${esc(p.combo)}</div>`+block('🖼 ইমেজ প্রম্পট',p.prompt)+block('🚫 নেগেটিভ প্রম্পট',p.neg);
+ if(p.hero)h+=block('📸 Documentary Hero Image প্রম্পট',p.hero);
+ if(p.scenes){const nm={walking:'🚶 Walking',feeding:'🌿 Feeding',drinking:'💧 Drinking',behavior:'👀 Natural Behavior'};
+  for(const k in nm)if(p.scenes[k])h+=block(nm[k]+' — Veo 3.1 প্রম্পট',`Reference image: the ${p.name} (${p.combo}).\n\nScene: ${p.scenes[k]}\n\n${VEO}`);
+  h+=`<div class="row" style="margin-top:10px"><button class="sm" id="dlgTrack">🎬 ট্র্যাকারে যোগ</button></div>`}
+ $('#dlgTitle').textContent=p.name;$('#dlgBody').innerHTML=h;
+ $$('#dlgBody [data-c]').forEach(b=>b.onclick=()=>copy(decodeURIComponent(b.dataset.c)));
+ const t=$('#dlgTrack');if(t)t.onclick=()=>addTrack(p.name,p.combo);
+ $('#dlg').showModal();
+}
+$('#dlgClose').onclick=()=>$('#dlg').close();
+
+/* production tracker */
+const COLS=['Hero','Walking','Feeding','Drinking','Behavior','আপলোড'];
+function getTrack(){let t=store.get('track',null);if(!t){t=LIBRARY.filter(p=>p.scenes).map(p=>({name:p.name,combo:p.combo,done:[0,0,0,0,0,0]}));store.set('track',t)}return t}
+function addTrack(name,combo){const t=getTrack();if(t.some(x=>x.name===name)){toast('আগেই ট্র্যাকারে আছে');return}t.push({name,combo,done:[0,0,0,0,0,0]});store.set('track',t);toast('ট্র্যাকারে যোগ হয়েছে 🎬')}
+const GEN=['Reference Image দিয়ে Character Consistency পরীক্ষা','প্রতিটি Clip-এর Natural Ambient Sound','ভিডিও Editing ও Color Correction','Episode Title, Thumbnail ও SEO','YouTube Shorts ও Facebook Reels Export'];
+function renderProd(){
+ const t=getTrack();let tot=0,dn=0;
+ $('#trk').innerHTML=`<tr><th>প্রাণী</th>${COLS.map(c=>`<th>${c}</th>`).join('')}<th></th></tr>`+t.map((r,i)=>{r.done.forEach(d=>{tot++;dn+=d?1:0});return `<tr><td><b>${esc(r.name)}</b><div class="muted">${esc(r.combo)}</div></td>${r.done.map((d,j)=>`<td><input type="checkbox" data-i="${i}" data-j="${j}" ${d?'checked':''}></td>`).join('')}<td><button class="sm del" data-rm="${i}">✕</button></td></tr>`}).join('');
+ const g=store.get('gen',[]);GEN.forEach((_,i)=>{tot++;dn+=g[i]?1:0});
+ $('#genChecks').innerHTML=GEN.map((x,i)=>`<label class="chk" style="margin:6px 0"><input type="checkbox" data-g="${i}" ${g[i]?'checked':''}> ${x}</label>`).join('');
+ const pc=tot?Math.round(dn/tot*100):0;$('#prodBar').style.width=pc+'%';$('#prodText').textContent=`${pc}% সম্পন্ন — ${dn} / ${tot} কাজ · ${t.length}টি প্রাণী · মোট ফুটেজ ${Math.floor(t.length*40/60)}:${String(t.length*40%60).padStart(2,'0')} মিনিট`;
+ $$('#trk [data-i]').forEach(c=>c.onchange=()=>{const t=getTrack();t[c.dataset.i].done[c.dataset.j]=c.checked?1:0;store.set('track',t);renderProd()});
+ $$('#trk [data-rm]').forEach(b=>b.onclick=()=>{const t=getTrack();t.splice(b.dataset.rm,1);store.set('track',t);renderProd()});
+ $$('#genChecks [data-g]').forEach(c=>c.onchange=()=>{const g=store.get('gen',[]);g[c.dataset.g]=c.checked;store.set('gen',g);renderProd()});
+}
+
+/* saved + settings */
+function renderSaved(){
+ const l=store.get('saved',[]);
+ $('#savedList').innerHTML=l.length?l.map(s=>`<div class="card"><div class="namebar"><b style="color:var(--acc);font-size:16px">${esc(s.name)}</b><span class="muted">${esc(s.combo)} · ${esc(s.scene||'')} · ${new Date(s.t).toLocaleDateString('bn-BD')}</span></div><div class="row"><button class="sm" data-si="${s.id}" data-k="img">ইমেজ</button>${s.neg?`<button class="sm" data-si="${s.id}" data-k="neg">নেগেটিভ</button>`:''}<button class="sm" data-si="${s.id}" data-k="veo">Veo</button><button class="sm" data-si="${s.id}" data-k="meta">মেটাডেটা</button><button class="sm del" data-sd="${s.id}">মুছুন</button></div></div>`).join(''):'<div class="card muted">এখনো কিছু সেভ করা হয়নি। বিল্ডারে ⭐ সেভ চাপুন।</div>';
+ $$('[data-si]').forEach(b=>b.onclick=()=>copy(store.get('saved',[]).find(x=>x.id===b.dataset.si)[b.dataset.k]));
+ $$('[data-sd]').forEach(b=>b.onclick=()=>{store.set('saved',store.get('saved',[]).filter(x=>x.id!==b.dataset.sd));renderSaved()});
+ $('#setNeg').value=NEG;$('#setVeo').value=VEO;
+}
+$('#setSave').onclick=()=>{NEG=$('#setNeg').value.trim();VEO=$('#setVeo').value.trim();store.set('neg',NEG);store.set('veo',VEO);build();toast('সেটিংস সেভ ✓')};
+$('#setReset').onclick=()=>{NEG=DEFAULT_NEG;VEO=DEFAULT_VEO;store.set('neg',NEG);store.set('veo',VEO);renderSaved();build();toast('ডিফল্ট ফেরানো হয়েছে')};
+$('#expBtn').onclick=()=>{const data={customAnimals:store.get('customAnimals',[]),customHabitats:store.get('customHabitats',[]),saved:store.get('saved',[]),track:store.get('track',null),gen:store.get('gen',[]),neg:NEG,veo:VEO};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='hybrid-creature-backup.json';try{a.click()}catch(e){}copy(JSON.stringify(data))};
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.customAnimals)store.set('customAnimals',d.customAnimals);if(d.customHabitats)store.set('customHabitats',d.customHabitats);refreshLists();if(d.saved)store.set('saved',d.saved);if(d.track)store.set('track',d.track);if(d.gen)store.set('gen',d.gen);if(d.neg){NEG=d.neg;store.set('neg',NEG)}if(d.veo){VEO=d.veo;store.set('veo',VEO)}renderSaved();toast('রিস্টোর হয়েছে ✓')}catch(err){toast('ফাইলটি পড়া যায়নি')}};
+
+/* PWA */
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').style.display='inline-block'});
+$('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').style.display='none'};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+renderLib();build();
+</script>
+</body>
+</html>
